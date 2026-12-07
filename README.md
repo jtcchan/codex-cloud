@@ -1,106 +1,43 @@
-<p align="center">
-  <img src="plugins/codex-cloud-ready/assets/icon-400.png" width="180" alt="Codex Cloud Ready icon">
-</p>
-
 # Codex Cloud Ready
 
-Prepare a repository for GitHub `@codex` fixes.
+Generate and check version-controlled setup scripts for repositories that run in Codex Cloud.
 
-## What it solves
+Use it if you maintain a GitHub repository and want Codex to know how to install dependencies and which checks to run. You'll need Git, Python 3, and a [Codex CLI that supports plugin commands](https://developers.openai.com/codex/cli/reference#codex-plugin). To run a Codex session, you'll also need access to Codex.
 
-Codex can review a pull request automatically. If it finds a problem, reply to
-that review finding:
+## Quickstart
 
-```text
-@codex fix the P1 issue
-```
-
-Codex starts a cloud task with the pull request as context and can push a fix
-back to the branch when it has permission.
-
-That cloud task still needs to know how to install the project and run its
-checks. This plugin adds those instructions to the repository.
-
-![Illustrative GitHub pull request showing a reply to a specific Codex review finding](docs/images/codex-review-inline-fix.png)
-
-<sub>Illustrative example based on the Codex review interface in GitHub. The interface may change.</sub>
-
-## Install
-
-### Point your agent here
-
-Give a Codex agent this prompt:
-
-```text
-Read https://github.com/jtcchan/codex-cloud-ready and follow its README to
-install the plugin. Start a new task after installation. Then use
-$setup-codex-cloud in the current repository, show me the generated diff, and
-run $verify-codex-cloud. Do not put secret values in the repository or change
-account permissions.
-```
-
-### Install manually
+Clone this repository and install the plugin from the checkout:
 
 ```bash
-codex plugin marketplace add jtcchan/codex-cloud-ready
+git clone https://github.com/jtcchan/codex-cloud-ready.git
+cd codex-cloud-ready
+codex plugin marketplace add "$PWD"
 codex plugin add codex-cloud-ready@codex-cloud-ready
 ```
 
-Start a new Codex task inside any repository, then say:
+Start a new Codex session in the **repository you want to prepare**, not in the plugin checkout. Ask:
 
 ```text
-Use $setup-codex-cloud to prepare this repository for @codex PR fixes.
+Use $setup-codex-cloud to preview the setup for this repository. Flag anything
+you couldn't infer. After I approve the plan, apply it, show me the diff, and
+run $verify-codex-cloud.
 ```
 
-## What it adds
+Review the results before committing. The setup skill writes `.codex/cloud/setup.sh`, `.codex/cloud/maintenance.sh`, and `.codex/cloud/environment.json`, plus a managed block in `AGENTS.md`. The verifier checks those files without running the installs or your project's tests. See the [setup skill](plugins/codex-cloud-ready/skills/setup-codex-cloud/SKILL.md) for commands you can run without a Codex session.
 
-- `$setup-codex-cloud` reads the project's lockfiles and test scripts, then
-  creates repeatable setup and maintenance scripts.
-- `$verify-codex-cloud` checks the generated setup without changing it.
-- Lockfile support for Node, Python, Ruby, Rust, Go, and PHP projects.
-- A small `AGENTS.md` section with the project's setup and test commands.
-- Secret-safe repository files: credential values remain in hosted settings.
+## Where it fits
 
-It does not enable automatic review, create a hosted environment, store secret
-values, or change GitHub permissions.
+- **Good fit:** Projects with recognizable dependency files and checks. The generator looks for common Node, Python, Ruby, Rust, Go, and PHP dependency files. It detects common Node scripts and Go and Rust test commands. Review the plan for commands it missed.
+- **Not covered:** Creating a hosted environment, configuring credentials or permissions, enabling GitHub reviews, or proving that a pull request comment triggers a fix or that Codex can push it back.
 
-## Set up a repository
+If you use the GitHub integration, follow OpenAI's [GitHub review guide](https://learn.chatgpt.com/docs/third-party/github) and [legacy environment guide](https://learn.chatgpt.com/docs/environments/cloud-environment). Keep credential values out of Git. Test setup, checks, and any comment-to-fix workflow on a representative hosted pull request before relying on it.
 
-1. Run `$setup-codex-cloud` in the repository.
-2. Review and commit the generated files.
-3. Create or select the repository's Codex Cloud environment.
-4. Put any secret values in the hosted environment, not in Git.
-5. Allow the Codex GitHub app to write to the repository if you want fixes
-   pushed back to the pull request.
+## Test the plugin locally
 
-Run the setup again only when the project's install or test process changes.
-
-### Files added
-
-```text
-.codex/cloud/setup.sh
-.codex/cloud/maintenance.sh
-.codex/cloud/environment.json
-AGENTS.md
-```
-
-## Official Codex documentation
-
-- [Codex code review in GitHub](https://learn.chatgpt.com/docs/third-party/github)
-- [Codex Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environment)
-- [Open Codex environment settings](https://chatgpt.com/codex/settings/environments)
-- [Open Codex code review settings](https://chatgpt.com/codex/settings/code-review)
-
-## Development
+From this checkout, run the included tests. They don't need a Codex account or cloud environment.
 
 ```bash
 python3 -m unittest discover -s plugins/codex-cloud-ready/tests -v
-python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py \
-  plugins/codex-cloud-ready/skills/setup-codex-cloud
-python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py \
-  plugins/codex-cloud-ready/skills/verify-codex-cloud
-python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py \
-  plugins/codex-cloud-ready
 ```
 
 ## License

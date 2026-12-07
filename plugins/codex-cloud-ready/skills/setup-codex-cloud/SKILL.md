@@ -5,66 +5,52 @@ description: Generate repository-owned setup and test instructions for Codex Clo
 
 # Setup Codex Cloud
 
-## Overview
-
-When a user comments `@codex fix` on a pull request, Codex starts a cloud task
-with that pull request as context. The task needs a reliable way to install the
-project and run its checks.
-
-Generate reviewable bootstrap files inside the repository so the cloud task can
-install dependencies and run the same checks each time.
-
-This skill configures the repository. The user must still create or select the
-hosted environment in Codex settings and grant the GitHub app write access
-before `@codex fix` can push changes.
+Generate repository files that tell Codex how to install dependencies and which
+checks to run. This skill prepares those files locally. It does not configure
+the hosted environment or verify GitHub pull request fixes.
 
 ## Safety boundary
 
 - Never write secrets, tokens, private keys, host credentials, or literal environment-variable values into the repository.
-- Preserve all existing repository content. Only create or update `.codex/cloud/*` and the marker-delimited `Codex Cloud` block in `AGENTS.md`.
+- Only create or update the files listed below. Preserve text outside the managed `Codex Cloud` block in `AGENTS.md`.
 - Treat a dirty worktree as user-owned. Show the intended diff and do not overwrite overlapping changes.
 - Do not create a hosted Codex environment or change GitHub permissions. Those are account-level actions and require explicit user action.
 
-## Workflow
+## Run locally
 
 1. Confirm the exact repository root, branch, HEAD, and worktree status.
-2. Resolve this skill directory, then preview the deterministic plan:
+2. Set `repo` to the target repository's absolute path and `skill` to this
+   skill directory's absolute path. Preview the plan without writing files:
 
    ```bash
-   python3 <skill-directory>/scripts/prepare_cloud_repo.py --repo "$PWD" --plan
+   python3 "$skill/scripts/prepare_cloud_repo.py" --repo "$repo" --plan
    ```
 
-3. Review `warnings` and `requires_manual_review`. If an install command cannot be inferred from repository evidence, report that gap rather than inventing one.
-4. Apply the plan:
+3. Review `warnings` and `requires_manual_review`. If the repository doesn't
+   show how to install dependencies or run a check, report what's missing.
+4. Apply the plan once it is ready, then inspect the diff:
 
    ```bash
-   python3 <skill-directory>/scripts/prepare_cloud_repo.py --repo "$PWD" --apply
+   python3 "$skill/scripts/prepare_cloud_repo.py" --repo "$repo" --apply
    ```
 
-5. Inspect the resulting diff. Then run the separate `$verify-codex-cloud` skill. The verifier is read-only and must return `PASS`, `FAIL`, or `BLOCKED`.
+5. Run the separate `$verify-codex-cloud` skill or its local checker:
 
-When reporting the plan or result, explain the user-visible outcome first:
-which project setup was detected, what Codex will now be able to install and
-test, and whether the repository is ready for the hosted handoff. Put command
-details after that plain-language summary.
+   ```bash
+   python3 "$skill/../verify-codex-cloud/scripts/verify_cloud_repo.py" --repo "$repo" --json
+   ```
 
-## Generated contract
+   The checker is read-only. Report its `PASS`, `FAIL`, or `BLOCKED` verdict.
 
-- `.codex/cloud/setup.sh`: first-run dependency bootstrap.
-- `.codex/cloud/maintenance.sh`: dependency refresh when a cached cloud container resumes.
-- `.codex/cloud/environment.json`: detected runtimes, install commands, validation commands, and warnings. It contains names only, never secret values.
-- `AGENTS.md`: a marker-delimited block telling Codex how to bootstrap and validate the repository.
+## Files it writes
 
-The generator recognizes common Node, Python, Ruby, Rust, Go, and PHP lockfiles. It prefers locked installs and records ambiguity instead of guessing.
+- `.codex/cloud/setup.sh`: installs project dependencies.
+- `.codex/cloud/maintenance.sh`: refreshes dependencies when a cached container resumes.
+- `.codex/cloud/environment.json`: lists detected runtimes, install and check commands, and any warnings.
+- `AGENTS.md`: contains a managed block with setup and check instructions.
 
-## Hosted environment handoff
+## Hosted handoff
 
-After repository verification passes, give the user the remaining account-level checklist:
-
-1. In Codex Cloud settings, create or select an environment for this repository.
-2. Use the default universal image unless the repository needs a custom container.
-3. Put credential values in the environment's secret store, not in Git.
-4. Ensure the Codex GitHub app has permission to write to the repository.
-5. Use `@codex fix` on an actionable Codex review comment. A plain `@codex` mention is conversational; `@codex fix` is the documented remediation command.
-
-Read [references/cloud-behavior.md](references/cloud-behavior.md) when explaining caching, billing, or the boundary between this skill and hosted environment settings.
+A local pass does not mean the files run in Codex Cloud. Use
+[the hosted handoff guide](references/cloud-behavior.md) to identify what a
+pilot still needs to check.

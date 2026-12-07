@@ -1,41 +1,19 @@
-# Codex Cloud behavior
+# Hosted handoff
 
-## Repository files versus hosted settings
+The setup skill prepares files in Git. Use OpenAI's
+[Codex Cloud (Legacy) guide](https://learn.chatgpt.com/docs/environments/cloud-environment)
+to configure the environment used by the GitHub integration. Set up the hosted
+environment to run `bash .codex/cloud/setup.sh` for initial installs and, if
+needed, `bash .codex/cloud/maintenance.sh` when a cached container resumes.
+Make both scripts safe to rerun. Keep credential values in hosted settings,
+not in Git.
 
-This skill owns only repository files. It cannot create the hosted environment,
-set account secrets, or grant the GitHub app repository access.
+OpenAI's [GitHub review guide](https://learn.chatgpt.com/docs/third-party/github)
+documents how to request or enable reviews. A successful review is not proof
+that a comment can trigger a fix or that Codex can push to the branch.
 
-The repository bootstrap contract is portable and version-controlled:
-
-- `.codex/cloud/setup.sh` installs locked dependencies on a fresh container.
-- `.codex/cloud/maintenance.sh` refreshes dependencies when a cached container
-  resumes.
-- `.codex/cloud/environment.json` records detected requirements for humans and
-  agents.
-
-The hosted environment is selected per repository in Codex Cloud settings.
-
-## Cache behavior
-
-Codex Cloud may resume a cached container, but repository bootstrap must remain
-safe on both a fresh container and a resumed one. Do not rely on cache lifetime
-for correctness. Setup and maintenance commands should be idempotent.
-
-Package installation consumes environment compute and network time. It is not
-model reasoning and should not be optimized by hiding dependencies from Codex.
-Use lockfiles and the universal image's preinstalled runtimes to minimize
-repeated work.
-
-## GitHub remediation
-
-Automatic review and remediation are separate actions. The documented
-remediation command is `@codex fix` on an actionable review comment. It starts a
-Codex Cloud task that can push a change only when:
-
-- the repository is connected to a Codex Cloud environment;
-- setup succeeds;
-- required secrets are present in hosted settings; and
-- the Codex GitHub app has write permission.
-
-This plugin verifies the first-run repository contract, not those account-level
-conditions.
+Use a hosted pilot to check dependency access, setup, maintenance, and project
+checks in the intended environment. If you want comment-triggered fixes, also
+confirm that a comment on a representative pull request starts a task and
+that Codex can write back to the branch. The local checker does not exercise
+those steps.
