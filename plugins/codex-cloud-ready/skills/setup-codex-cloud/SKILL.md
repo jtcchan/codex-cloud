@@ -13,8 +13,9 @@ PR fixes.
 
 - Never write secrets, tokens, private keys, credentials, or literal environment-variable values into the repository.
 - Only create or update the four files below, and preserve all text outside the managed `Codex Cloud` block in `AGENTS.md`.
-- Do not overwrite overlapping uncommitted changes in a dirty worktree; show the intended diff first.
-- Do not create a hosted Codex environment or change GitHub permissions.
+- Treat a dirty worktree as user-owned: show the intended diff first and do not overwrite overlapping uncommitted changes.
+- Do not create a hosted Codex environment or change GitHub permissions; those are user-owned account actions.
+- Only infer install or check commands from direct repository evidence; leave unsupported commands unfilled rather than inventing them.
 
 ## Run locally
 
@@ -26,8 +27,10 @@ PR fixes.
    python3 "$skill/scripts/prepare_cloud_repo.py" --repo "$repo" --plan
    ```
 
-3. Check `warnings` and `requires_manual_review`, and report any missing
-   install or check commands.
+3. Review `warnings` and `requires_manual_review`. Inferred install and check
+   commands require repository evidence; if the repository lacks evidence for a
+   command, leave it unfilled rather than inventing one and report what is
+   missing.
 4. Once approved, apply the plan and inspect the diff:
 
    ```bash
@@ -45,11 +48,11 @@ PR fixes.
 
 - `.codex/cloud/setup.sh`: installs project dependencies.
 - `.codex/cloud/maintenance.sh`: refreshes dependencies when a cached container resumes.
-- `.codex/cloud/environment.json`: detected runtimes, install and check commands, and warnings.
+- `.codex/cloud/environment.json`: detected runtimes, install and check commands, and warnings (names only, never secret values).
 - `AGENTS.md`: managed `Codex Cloud` block with setup and check instructions.
 
 ## Hosted handoff
 
-A local `PASS` does not verify Codex Cloud execution. See
-[the hosted handoff guide](references/cloud-behavior.md) for what to test in a
-hosted pilot.
+A local `PASS` does not verify Codex Cloud execution. After local verification
+passes, give the user the account-level setup and pilot checklist in
+[the hosted handoff guide](references/cloud-behavior.md).

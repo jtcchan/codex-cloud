@@ -27,9 +27,9 @@ Review the diff before committing. `$setup-codex-cloud` writes `.codex/cloud/set
 
 ## Good at / not good at
 
-- **Good at:** Generating repeatable setup scripts and an `AGENTS.md` block from lockfiles (Node, Python including `requirements.txt`, Ruby, Rust, Go, PHP) and common checks (Node `lint`/`typecheck`/`test`/`build`, `go test`, `cargo test`).
-- **Not good at:** Repos without lockfiles, custom build setups, or test commands outside Node, Go, and Rust. Uncovered manifests are flagged for manual review instead of guessed.
-- **Not covered:** Creating a hosted environment, setting secrets or GitHub permissions, enabling reviews, or proving that a PR comment starts a fix and pushes back.
+- **Good at:** Generating repeatable setup scripts and an `AGENTS.md` block from lockfiles (Node, Python, Ruby, Rust, Go, PHP), plus install commands from Python `requirements.txt` and common checks (Node `lint`/`typecheck`/`test`/`build`, `go test`, `cargo test`).
+- **Not good at:** Repos without lockfiles, custom build setups, or test commands outside Node, Go, and Rust. Uncovered manifests are flagged for manual review instead of guessed. Python `requirements.txt` is not a lockfile: an unpinned file still generates `python -m pip install -r requirements.txt` with no warning, so pin versions yourself for repeatable installs.
+- **Not covered:** Creating a hosted environment, setting secrets or GitHub app write permissions, enabling reviews, or proving that a remediation trigger starts a fix and pushes back.
 
 For hosted setup and GitHub reviews, follow OpenAI's [legacy environment guide](https://learn.chatgpt.com/docs/environments/cloud-environment) and [GitHub review guide](https://learn.chatgpt.com/docs/third-party/github). Keep secret values in hosted settings, not in Git, and test on a real PR before relying on it.
 
