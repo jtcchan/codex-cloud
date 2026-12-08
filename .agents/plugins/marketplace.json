@@ -1,14 +1,14 @@
 {
-  "name": "codex-cloud-ready",
+  "name": "codex-cloud",
   "interface": {
-    "displayName": "Codex Cloud Ready"
+    "displayName": "Codex Cloud"
   },
   "plugins": [
     {
-      "name": "codex-cloud-ready",
+      "name": "codex-cloud",
       "source": {
         "source": "local",
-        "path": "./plugins/codex-cloud-ready"
+        "path": "./plugins/codex-cloud"
       },
       "policy": {
         "installation": "AVAILABLE",
