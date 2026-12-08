@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="plugins/codex-cloud-ready/assets/icon-400.png" width="180" alt="Codex Cloud Ready icon">
+  <img src="plugins/codex-cloud/assets/icon-400.png" width="180" alt="Codex Cloud icon">
 </p>
 
-# Codex Cloud Ready
+# Codex Cloud
 
 Prepare a repository for GitHub `@codex` fixes.
 
@@ -32,7 +32,7 @@ checks. This plugin adds those instructions to the repository.
 Give a Codex agent this prompt:
 
 ```text
-Read https://github.com/jtcchan/codex-cloud-ready and follow its README to
+Read https://github.com/jtcchan/codex-cloud and follow its README to
 install the plugin. Start a new task after installation. Then use
 $setup-codex-cloud in the current repository, show me the generated diff, and
 run $verify-codex-cloud. Do not put secret values in the repository or change
@@ -42,8 +42,8 @@ account permissions.
 ### Install manually
 
 ```bash
-codex plugin marketplace add jtcchan/codex-cloud-ready
-codex plugin add codex-cloud-ready@codex-cloud-ready
+codex plugin marketplace add jtcchan/codex-cloud
+codex plugin add codex-cloud@codex-cloud
 ```
 
 Start a new Codex task inside any repository, then say:
@@ -94,13 +94,13 @@ AGENTS.md
 ## Development
 
 ```bash
-python3 -m unittest discover -s plugins/codex-cloud-ready/tests -v
+python3 -m unittest discover -s plugins/codex-cloud/tests -v
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py \
-  plugins/codex-cloud-ready/skills/setup-codex-cloud
+  plugins/codex-cloud/skills/setup-codex-cloud
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py \
-  plugins/codex-cloud-ready/skills/verify-codex-cloud
+  plugins/codex-cloud/skills/verify-codex-cloud
 python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py \
-  plugins/codex-cloud-ready
+  plugins/codex-cloud
 ```
 
 ## License

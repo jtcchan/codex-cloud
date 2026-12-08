@@ -1,13 +1,13 @@
 {
-  "name": "codex-cloud-ready",
+  "name": "codex-cloud",
   "version": "0.1.0+codex.20260728092203",
   "description": "Add repository setup and test instructions for Codex Cloud and GitHub @codex fixes.",
   "author": {
     "name": "John Chan",
     "url": "https://github.com/jtcchan"
   },
-  "homepage": "https://github.com/jtcchan/codex-cloud-ready#readme",
-  "repository": "https://github.com/jtcchan/codex-cloud-ready",
+  "homepage": "https://github.com/jtcchan/codex-cloud#readme",
+  "repository": "https://github.com/jtcchan/codex-cloud",
   "license": "MIT",
   "keywords": [
     "codex",
@@ -17,7 +17,7 @@
   ],
   "skills": "./skills/",
   "interface": {
-    "displayName": "Codex Cloud Ready",
+    "displayName": "Codex Cloud",
     "shortDescription": "Set up a repository for GitHub @codex fixes.",
     "longDescription": "Generate repository-owned setup scripts, record validation commands, and verify that Codex Cloud can install and test the project.",
     "developerName": "John Chan",
@@ -26,7 +26,7 @@
       "Repository bootstrap",
       "Cloud readiness verification"
     ],
-    "websiteURL": "https://github.com/jtcchan/codex-cloud-ready",
+    "websiteURL": "https://github.com/jtcchan/codex-cloud",
     "brandColor": "#5367FF",
     "composerIcon": "./assets/icon-400.png",
     "logo": "./assets/icon-1024.png",

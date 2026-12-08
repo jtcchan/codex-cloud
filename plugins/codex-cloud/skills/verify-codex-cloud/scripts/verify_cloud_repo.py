@@ -13,8 +13,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-START = "<!-- codex-cloud-ready:start -->"
-END = "<!-- codex-cloud-ready:end -->"
+MARKER_PAIRS = tuple(
+    (f"<!-- {plugin_id}:start -->", f"<!-- {plugin_id}:end -->")
+    for plugin_id in ("codex-cloud", "codex-cloud-ready")
+)
 REQUIRED = [
     ".codex/cloud/setup.sh",
     ".codex/cloud/maintenance.sh",
@@ -126,7 +128,11 @@ def static_checks(root: Path) -> tuple[list[dict[str, Any]], dict[str, Any] | No
     agents = root / "AGENTS.md"
     if agents.is_file():
         text = agents.read_text(encoding="utf-8")
-        markers_ok = text.count(START) == 1 and text.count(END) == 1 and text.index(START) < text.index(END)
+        pairs = [(start, end) for start, end in MARKER_PAIRS if start in text or end in text]
+        markers_ok = len(pairs) == 1 and all(
+            text.count(start) == text.count(end) == 1 and text.index(start) < text.index(end)
+            for start, end in pairs
+        )
         results.append(check("agents:managed-block", markers_ok, "one complete block" if markers_ok else "markers malformed"))
 
     generated = [root / relative for relative in REQUIRED[:3]]
